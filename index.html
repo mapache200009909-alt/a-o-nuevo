@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ya dale SI PORFAVOR</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;text-align:center;background:#000;overflow-x:hidden}
+.pagina{min-height:100vh;min-height:100dvh;display:none;align-items:center;justify-content:center;padding:12px;background-size:cover;background-position:center;position:relative}
+.card{background:rgba(253,244,255,.96);width:100%;max-width:550px;border-radius:25px;padding:clamp(20px,4vw,28px);position:relative}
+h1{color:#6a4bc2;font-size:clamp(22px,6vw,32px);line-height:1.2;margin:8px 0}
+.btn{background:#e9deff;border:2px solid #6a4bc2;padding:clamp(10px,2.5vw,12px) clamp(14px,4vw,22px);border-radius:30px;font-weight:bold;font-size:clamp(14px,3.8vw,16px);margin:6px;cursor:pointer;max-width:100%}
+.btn-si{background:#ff4d8d;color:#fff;border:2px solid #ff4d8d}
+#btnNo{position:relative;transition:all .2s}
+#overlay{position:fixed;top:0;left:0;width:100%;height:100%;background-size:cover;background-position:center;display:none;z-index:99}
+.corazon{position:fixed;top:-30px;font-size:26px;animation:caer linear forwards;z-index:100;pointer-events:none}
+@keyframes caer{to{transform:translateY(110vh) rotate(360deg);opacity:0}}
+.separador{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0}
+.separador span{height:1px;width:46px;background:#e8b4c8;display:block}
+.separador i{font-style:normal;font-size:19px}
+.contador{display:flex;gap:6px;justify-content:center;margin:12px 0;flex-wrap:wrap}
+.caja{background:#ff2a00;color:#fff;padding:10px;border-radius:12px;min-width:62px;flex:1;max-width:80px}
+.caja b{font-size:clamp(20px,6vw,26px);display:block}
+.f{background:#333;color:#fff;padding:12px;border-radius:12px;display:flex;justify-content:space-between;margin-top:8px;align-items:center;gap:8px;flex-wrap:wrap}
+.f.ok{background:#1a5c38}
+.f.cerrada{background:#555}
+.foto-fecha{width:100%;max-height:260px;object-fit:cover;border-radius:16px;margin:10px 0;background:#ddd}
+.chat-phone{width:100%;max-width:420px;margin:0 auto;background:#fff;border-radius:20px;overflow:hidden;text-align:left;position:relative;z-index:2}
+.chat-header{background:#d9f0e8;padding:12px;display:flex;gap:8px;align-items:center}
+.chat-header img{width:32px;height:32px;border-radius:50%;object-fit:cover;background:#fff}
+.chat-body{background:#f7f7f7;padding:14px;min-height:280px;display:flex;flex-direction:column;gap:12px}
+.fila{display:flex;gap:7px;align-items:flex-end;max-width:88%}
+.fila.der{margin-left:auto;flex-direction:row-reverse}
+.avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;background:#eee;flex-shrink:0}
+.burbuja{padding:10px 12px;border-radius:14px;font-size:clamp(13px,3.8vw,14px);line-height:1.4;word-break:break-word}
+.fila.izq .burbuja{background:#d9f0e8}
+.fila.der .burbuja{background:#fff3a6}
+.chat-footer{background:#fff;padding:10px;display:flex;gap:8px;border-top:1px solid #eee}
+.chat-footer input{flex:1;border:1px solid #ddd;border-radius:20px;padding:10px;min-width:0}
+.btn-send{background:#d9f0e8;border:none;padding:10px 14px;border-radius:20px;font-weight:bold;flex-shrink:0}
+.razon{background:#fff;color:#000;padding:12px;border-radius:12px;margin-top:10px;text-align:left;font-size:15px}
+.btn-rojo{background:#ff2a00;color:#fff;border:2px solid #fff;padding:12px 22px;border-radius:30px;font-weight:bold;font-size:clamp(14px,3.8vw,16px);margin:6px}
+#mensajeSi{display:none;margin-top:15px;background:#ffe6ef;padding:16px;border-radius:16px}
+#mensajeSi h2{color:#ff2a7a;margin:0;font-size:clamp(18px,5vw,24px)}
+.libro-wrap{width:100%;max-width:920px;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.libro-spread{width:100%;height:560px;min-height:560px;max-height:560px;display:flex;justify-content:center;align-items:stretch;background:#fff8e8;border-radius:12px;box-shadow:0 15px 40px rgba(0,0,0,.45);overflow:hidden;box-sizing:border-box}
+.pag-izq,.pag-der{flex:1;width:50%;height:560px;padding:28px 26px;box-sizing:border-box;overflow-y:auto;text-align:center}
+.pag-izq{background:#f5f0e6;border-right:3px solid #d8cbb0}
+.pag-der{background:#fff8e8}
+.mano{font-family:"Comic Sans MS",cursive;font-size:clamp(15px,2vw,19px);line-height:1.5;color:#222}
+.mes-titulo{font-family:"Comic Sans MS",cursive;font-size:clamp(26px,4vw,36px);margin:0 0 8px;color:#222}
+.foto-rec{width:min(190px,70%);border:6px solid #fff;box-shadow:0 5px 15px rgba(0,0,0,.3);transform:rotate(-2deg);background:#ddd}
+.video-caja{width:100%;max-width:360px;margin:16px auto;background:#000;border-radius:14px;overflow:hidden;border:4px solid #fff;box-shadow:0 5px 15px rgba(0,0,0,.3)}
+.video-caja video{width:100%;display:block;max-height:340px;min-height:220px}
+.portada-centro{width:100%;height:100%;min-height:100%;max-height:100%;background:#4a2c18;border-radius:12px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;padding:28px 28px 28px 78px;box-sizing:border-box}
+.portada-centro .lomo{position:absolute;left:0;top:0;bottom:0;width:52px;background:#e8541e}
+.portada-centro .marco{position:absolute;left:66px;right:18px;top:18px;bottom:18px;border:2px solid #c9a86a;border-radius:10px;pointer-events:none}
+.portada-centro .contenido{position:relative;z-index:2;width:100%;max-width:560px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px 18px;text-align:center}
+.titulo-up{font-family:Georgia,serif;font-weight:900;line-height:1.05;letter-spacing:2px;margin:0;width:100%}
+.titulo-up .l1{font-size:clamp(38px,6vw,54px);display:block;letter-spacing:6px}
+.titulo-up .l2{font-size:clamp(30px,5vw,46px);display:block;letter-spacing:1px;line-height:1.1}
+.titulo-up .l3{font-size:clamp(40px,6.5vw,58px);display:block;letter-spacing:8px}
+.c-azul{color:#7cc6e8}.c-amarillo{color:#f2c94c}.c-rosa{color:#f7a8b8}.c-verde{color:#9ed08a}.c-naranja{color:#f2994a}.c-morado{color:#b39ddb}.c-blanco{color:#fff3e0}.c-celeste{color:#5bc8c8}
+.botones-libro{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.carta{text-align:left;background:#fffdf5;border:1px solid #e8dcc3;border-radius:14px;padding:18px;line-height:1.7;font-size:15px;color:#333;max-height:68vh;overflow-y:auto}
+.carta b{color:#6a4bc2}
+.carta h3{color:#6a4bc2;margin:18px 0 6px;font-size:16px}
+.clausula{background:#fff;border:1px dashed #d8cbb0;border-radius:10px;padding:10px;margin:8px 0;outline:none}
+.clausula:focus{border-color:#6a4bc2;background:#fdf4ff}
+@media (max-width:700px){
+.libro-wrap{max-width:480px}
+.libro-spread{flex-direction:column;height:560px;min-height:560px;max-height:560px}
+.pag-izq,.pag-der{width:100%;height:280px;min-height:280px;max-height:280px;border-right:none;padding:18px 16px}
+.pag-izq{border-bottom:3px solid #d8cbb0}
+.portada-centro{height:100%;min-height:100%;max-height:100%;padding:22px 18px 22px 62px}
+.portada-centro .lomo{width:42px}
+.portada-centro .marco{left:52px;right:12px;top:12px;bottom:12px}
+.portada-centro .contenido{padding:18px 8px;gap:10px}
+}
+</style>
+</head>
+<body>
+
+<div id="pantallaInicio" onclick="empezarMusica()" style="position:fixed;top:0;left:0;width:100%;height:100%;background:#000;z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;cursor:pointer">
+<p style="font-size:60px;margin:0">♥</p>
+<p style="font-size:22px;font-weight:bold">Toca para empezar</p>
+<p style="font-size:14px;color:#aaa">Toca cualquier parte</p>
+</div>
+
+<audio id="musicaFondo" loop preload="auto" playsinline></audio>
+
+<div id="p-inicio" class="pagina" style="display:flex">
+<div class="card">
+<img id="imgKuromi" src="to.jpg" onerror="this.onerror=null;this.src='to';this.onerror=null;this.src='to.png'" style="width:130px;height:130px;object-fit:cover;border-radius:50%;background:#fff" onclick="tocarKuromi()">
+<p id="hablaKuromi" style="font-weight:bold;color:#6a4bc2">Tocame</p>
+<h1>LISTA PARA LO QUE VIENE</h1>
+<div class="separador"><span></span><i>-</i><span></span></div>
+<p>QUIERES VER LA SORPRESA QUE TE HICE?</p>
+<div><button class="btn btn-si" onclick="darSi()">SI PORFAVOR</button><button class="btn" id="btnNo" onmouseover="escapar()" ontouchstart="escapar()" onclick="escapar()">NO GRACIAS</button></div>
+<div id="mensajeSi"><h2>SABÍA QUE IBAS A DECIR QUE SÍ</h2><p>Te amo mucho, prepárate porque esto apenas empieza...</p></div>
+</div>
+</div>
+
+<div id="overlay"></div>
+
+<div id="p-obito" class="pagina">
+<div class="card" style="background:rgba(0,0,0,.78);color:#fff;border:2px solid #ff2a00">
+<h1 style="color:#ff4d4d">OBITO UCHIHA</h1>
+<div class="separador"><span></span><i>-</i><span></span></div>
+<p style="font-size:20px;font-weight:bold">Por ti haria una guerra<br>y sabes el porque...</p>
+<p style="font-size:14px;color:#ffcccc">Toca el boton para que te diga mis 20 razones</p>
+<div id="cajaRazones"></div>
+<button class="btn-rojo" id="btnPorque" onclick="mostrarRazon()">Porque?</button><br><br>
+<button class="btn" onclick="mostrarPagina('p-conv')">Continuar</button>
+</div>
+</div>
+
+<div id="p-conv" class="pagina">
+<div class="chat-phone">
+<div class="chat-header"><img src="ino.jpg" onerror="this.onerror=null;this.src='ino'"><img src="ta.jpg" onerror="this.onerror=null;this.src='ta'"><div><b>Inosuke y Tanjiro</b><br><small>En linea</small></div></div>
+<div class="chat-body" id="chatBody"></div>
+<div id="final" style="display:none;background:#fff;border:2px solid #6a4bc2;padding:10px;border-radius:10px;margin:0 12px 12px;text-align:center"><b>Listo para ver tu sorpresa?</b><br><button class="btn" onclick="mostrarPagina('p-recuerdos')">ABRIR SORPRESA </button></div>
+<div class="chat-footer"><input value="" placeholder="Toca Siguiente..." readonly><button class="btn-send" id="btnChat" onclick="siguienteMensaje()">Siguiente</button></div>
+</div>
+</div>
+
+<div id="p-recuerdos" class="pagina" style="background:#e8dcc3">
+<div class="libro-wrap">
+<div id="libroSpread"></div>
+<div class="botones-libro"><button class="btn" onclick="paginaAnterior()">Anterior</button><button class="btn btn-si" onclick="paginaSiguiente()">Pasar página</button></div>
+<p id="numPagina" style="font-family:'Comic Sans MS',cursive;color:#666">Página 1</p>
+<button class="btn" id="btnAFechas" style="display:none" onclick="mostrarPagina('p-fechas')">Ir a las fechas 31, carta y 1</button>
+</div>
+</div>
+
+<div id="p-fechas" class="pagina">
+<div class="card" style="background:#222;color:#fff"><h1 style="color:#fff">FECHAS EN ORDEN</h1><div class="separador"><span></span><i>-</i><span></span></div><p id="texto">Falta para la siguiente fecha:</p><div class="contador"><div class="caja"><b id="d">00</b>DIAS</div><div class="caja"><b id="h">00</b>HORAS</div><div class="caja"><b id="m">00</b>MIN</div><div class="caja"><b id="s">00</b>SEG</div></div><div id="lista"></div><p id="avisoCarta" style="font-size:12px;color:#ffcccc;margin-top:10px">La Carta de las 11:59 solo se abre el 31 de 11:00 pm a 12:00 am. Después se vuelve a bloquear.</p></div>
+</div>
+
+<div id="fecha-31" class="pagina" style="background:#000">
+  <div class="card" style="max-width:600px">
+    <h1>31 DE DICIEMBRE</h1>
+    <p style="color:#888;margin:0;font-size:13px">Último día del año</p>
+    <div class="separador"><span></span><i>-</i><span></span></div>
+    <div class="carta" style="max-height:none">
+      <p>Hola bonita, esta carta se desbloqueará desde el 31 y se quedará activa sin problemas, porque la otra carta solo quedará 1 hora y ps nada, lo que te quiero decir este día es que gracias por este año lleno de muchas cosas, buenas, malas, pero ante todo juntas.</p>
+      <p>Espero de todo corazón que te la pases bien hoy y disfrutes el último día del año. Me hubiera encantado ir a verte hoy, pero no sé aún, no sé cómo llevar la noticia jaja. Creo que sí me lo esperaba, mas no contaba el cómo reaccionaría. Más adelante te hablaré de eso, solo en esta carta te quiero agradecer por tu paciencia y tiempo que compartiste conmigo.</p>
+      <p>Sé que dirás que no tienes que agradecer, pero al final hiciste más ameno este año de mrd para mí jaja. Así que señorita, la misión de esta montaña ya fue realizada, 365 días lo acompleté, ningún día dejé de amarte, sin importar los días grises.</p>
+      <p>Y algo curioso es que este año se me pasó rápido y lo más curioso es que volví a tocar la guitarra, a componer canciones, pero esta vez con dedicatorias. Y es que siempre serás mi mejor lienzo, la mejor nota para volver a tocar, el mejor pensamiento para volver a escribir y como lo has sido desde que te conocí, la mejor compañía para mi soledad por voluntad jajaj.</p>
+      <p>Gracias por este 2026 bonita, ¿lista para este 2027? Sabes que contarás conmigo siempre.</p>
+      <p style="text-align:center;font-size:18px;margin-top:18px">Te quiere mucho este mapache<br>Jamás lo olvides</p>
+    </div>
+    <button class="btn" onclick="mostrarPagina('p-fechas')">Volver</button>
+  </div>
+</div>
+
+<div id="fecha-carta" class="pagina" style="background:#1a1a2e"><div class="card" style="max-width:600px">
+<h1 style="font-size:clamp(20px,5.5vw,28px)">Carta de las 11:59</h1>
+<p style="color:#888;margin:0;font-size:13px">Antes de que den las 12</p>
+<div class="separador"><span></span><i>-</i><span></span></div>
+<div class="carta">
+<p>ps nose como empezar jaja si te soy sincera ay como 30 borradores de todo esto porque o me desvío mucho de lo que quiero decir o de plano no me atrevo a ponerlo ajjaja pero ps creo q tome la decisión de juntarlo todo porque al final quiero que leas todo lo q vive este año jajaj asta sierto. obvio no te voy a contar toda mi vida de 2026 vdd jaja se trata mas q nada hablar de nuestro 2026 y no solo lo mio y ps igual solo tendra un límite de tiempo xq quiero q esto qde aparte de igual manera abara otra parte q veras mas adelante y es a lo q voy:</p>
+<p>Ingrid desde enero a diciembre as estado presente sin ningún mes faltante chance semana o días si pero siempre estuviste presente en mi mente los 365 dias tanto pensamientos buenos y malos malos en el sentido q la neta si soy sincera creo q alch no puedo dejar de amarte te veo y me dan ganas de besarte abrazarte y no soltarte nunca jaja irónico la vdd tanto xq casi nunca lo ise y xq es lo q no me gusta hacer jajaja pero al final eres tu bonita y eso es lo q pasa siempre sera tu jaja amo todas tus versiones y sin darme cuenta siempre me terminaba enamorado de ellas y asta la fecha jaja alch te lo dijo en este medio año lit tube q decir q ya no te amaba a mas de 1 persona y no porque no lo isiera si no xq tu y yo sabemos q pd y nadie lo entendería jajaja pero al final del dia mis acciones y mi mirada siempre fueron los q me delataron jajaj asi q si chamce dije q ya no te amaba pero siempre me delate x pndj pero siempre se sabia la vdd ajjaj aora si dicho eso empezamos x meses</p>
+<h3>Enero</h3>
+<p>desde el 31 de diciembre andábamos hablando dieron las 12 y nos deseamos un feliz año al igual q te abia subido a mis historias presumiendote xq de eso jamas me canse de eso y mas de una historia tengo de enero y entre q estabas peda y no me mandaste video dodne me preguntas el xq no podíamos formalizar ya supistes la respuesta meses atrás de eso y aun asi seguimos como si nada ubiera pasado jaja xq algo q chance nadie entendera y chamce nosotras tmpc es como seguimos asi como si nada pasara jaja y yo personalmente tmpc quisiera entender le quitaría lo divertido ala vida</p>
+<h3>Febrero</h3>
+<p>no te vi ese mes pero nunca fue escusa para no subir historias mencionandote jaja</p>
+<h3>Marzo</h3>
+<p>primera vez q te vi en el año te extrañaba como si no te ubiera visto en años jajaja te confieso algo de ese dia q no te dije xq alch contigo jamas me a importado si me regañaban es q ese dia lo q se suponía q iba aser era darte tu regalo y el de kike e irme xq ya me estaban marque y marque q a q ora llegaba jajaj xq segun yo desde q te abia dicho q iba en una estación segun yo ya iba asta pa mi casa ajjaja y le dio mucha risa ese dia y te confieso algo kike me cayo muy bn la vdd es un niño muy lindo muy dócil le deso lo mejor la vdd q nunca se le apage su sonrisita y me da risa xq como chismosio ese día jajaj e igaul asta como se volteaba pa q te diera un beso se me iso muy tierno pero esa es la razon x la cual no te fui a dejar a tu casa jaja xq ya andaban asta pidiendo videollamada pero verte feliz a ti y a kike valio la pena la regañada de ese dia y como todo mes q se respeta siempre te presumi</p>
+<h3>Abril</h3>
+<p>el mes del cumpleaños de la mas guapa de mi vida el amor de mi vida mi bonita chance para el dia de tu cumpleaños no pude estar presente pero creme q siempre estubistes presente en mi mente todo ese dia y viene lo mas divertido de ese mes la primera vez q conocistes mi casa a mi familia jaja jugamos me humillantes y terminamos viendo una peli en vez de llamadas aora en persona y me gustó la vdd cualquier cosa q estuvieras tu siempre me gustara</p>
+<h3>Mayo</h3>
+<p>Numca falto los videos con dedicatoria y x 2da vez venistes a mi casa jaja lo chistoso de este dia es la marucha la regañada q me dieron x no calentar abajo el agua y la paniqda q nos dimos x tu labial ajajjaja</p>
+<h3>Junio</h3>
+<p>Siempre historias dedicadas a ti y el 3 cumplió un añote coco contigo sigo en busca de su novio jaja volvimos alas llamadas asta ver quein se mimia primero siempre perdia la vdd siempre amare tener esa interacción contigo aunq sea en llamadas igual se cumplió un año del video de tu lapicera con la sky jajaja siempre amare tu locura fue el mes donde escuche mas tu playlist q me creastes yo soldando y escuchando tu música jaja ame la vdd</p>
+<h3>Julio</h3>
+<p>como fiel a subir historias dedicadas a ti no fue la excepción y 3ra vez venistes compramos helados la niña feliz feliz jaja te amo neta siempre me sacas una sonrisa me termianates mordiendo y yo como fiel enamorado no me importo el dolor jajaja xq se q me va a doler de vdd pero el dia q ya no lo ajas y eso lo juro y lose xq tu ya eres mi punto débil y si chance eso puede ser un detalle a futuro xq cuando se den cuenta de eso mi familia sq estere perdido jajaja y no es malo pero dime quien cre q q la persona mas fría y q le caja los abrazos ande feliz chipi y consintiendo a su princesa osea suena bn poco probable de mi ajjaja pero eres tu asi q x eso cambia y sin darte cuenta desde q entre ala u siempre le as puesto nombre a mis proyectos ajjaja y no fue la excepción este la biblioteca del mapache intelectual pero con imágenes de mapache e inosuke ajjaja amo nuestra esquizofrenia</p>
+<h3>Agosto</h3>
+<p>el dia de la novia obio tenia q presumir ala preciosa q acupa mi galería si no pa q tantas fotos y vidoes si o no jajaj</p>
+<h3>Septiembre</h3>
+<p>nambre juro q ese mes cuando me enteré q ibas andar en rojo vi la oportunidad de verte mas seguido y extrañarte menos jaja dia random pa ir averte la neta ajja pero feliz x verte x primera vez conocieste mi escuela ajjaja y con los weyes q tomo dia random la neta jajaj lo de la morra de otra oportunidad lo de esos weyes de son novias jaja se mmron tmb con Iztacalco esta aqui alado la neta pero si te soy sincera alch si daban ganas de decir jaja ahv si quiero otra oportunidad pero no entenderían el contexto de nuestras vidas jaja x 4ta vez venistes a mi casa ajja siempre atm tu y yo viendo películas como me quitaste el fon jaja fue una de las veces q nos kliamos ajjaja agarraste mas confianza y ya te mimistes en el sillón ajja chocaste mi conversación con jesus jaja xq con ese wwle tengo otro fondo y vi q estabas en ese chat y se q vistes el mensaje q ya no sentia nd x ti pero te soy sincera le tueb q mentir de echo mas de una vez le estado mintiendo tamto de nosotras y de mi no me gusta q se preocupe x mi jaja x eso ese mensaje xq alch ati te amo asta mas no poder y creo q se renota eso jaja y como q agare confianza al ir a tu chamba me fui a verte 2 veces mas jaja y en esas me regalates mis carritos q cuido como si fueran los últimos en este planeta ajjaja y yo creo q tmb x eso me delató demasiado en mi casa x lo q me regals lo cuiod mas q lo de otras personas ejemplo kumo al igual ese mes el 30 era dia de regalar los carritos pero como no sabia si te iba a ver ese dia o ibas a descansar x eso el adelanto del mio pero como ese dia se trabajaste me toco regalárselos ajaj lit ahi me tenias preguntando pero si lo puedo dejarslo con peluche y las trufas ajjaa pense q me iban a mandar ala vrg ajja</p>
+<h3>Octubre</h3>
+<p>empezamos con la historia con la canción de junior y x eso te amo mas jaja y tmb pude termiar mi idea de las 3 sorpresas llevo 2 esta es sera la 3 ajaj espero y te ayan gustado bonita y espero tmb te guste esta cualquier cosa kumo aprobó muchas cosas jajaj el mes q iso el mayor milagro jajaja dodne no acupe ruleta para elegir el tamaño del tatoje ajjaja es un gran milagro la neta depsues de un año y meses jajaj nos isismos los tatoajes chamce no eran los de la idea primeriza pero aun asi tienen un gran significado mas tanto jeong y los caballitos y si te dijo algo xq no me acuerdo si te dije o no jajaj es q ese dia mi ama me andaba busq y busq y santo ptz q me metió xq no contestaba jajaja pero en fin fue un milagro de mis decisiones ese dia jajaj chamce ese dia no tomamos a pero al dia siguiente nms ajjaja tu kraken las buzzballz nono jaja locura total contigo jaja terminamos durmiendo mi ama tipo tu andas rara ajja y yo no como cre solo es el alchol en mi sistema ama nada mas pero rara no ajja me regaño esa vez xq me dijo te deje el plato para q le sirvieras y ni eso puedes aser jaja termine rasguñada de la espalda jajaj y lo mas cajado de esto es q como siempre nos kliamos ajajja y wueno claro si mi princesa quiere q le lleve algo a du chamba no lo pienso y me voy a conseguirselo ajjaja asta toco esperar a q prepararán su sándwich jaja y wueno tmb para cumplirle su capricho ala señorita me toco ir asta su chamba maquillada de catrina vaquera ajajja osea suficiente humillación tube ese dia jaja</p>
+<h3>Noviembre</h3>
+<p>hasta x ista pedi perdon x mis estúpidas bromas ajajja y tds me mandaron mensaje dsa vez jajaj último dia q vi mi vape 4 jajaja esta desaparecido desde ese dia jaja el dia q posiblemente te corrían ajajja ese mismo dia te entre unas cartas y el boleto conmemorativa del cadáver de la novia xq esa vez no pudistes verla conmigo nunca desaprovecho cuando me mencionas y te subo a mis historias presumiendo a mi preciosa tmb acomplte la colección de carritos para q no se viera feo el soporte q te regale jajaj x es de 4 ese dia me isieron burla x los besos xq me decían esos lunares q treas son únicos nunca los vi y yo si me ubieran visto en el bacho ajaja y varios maestro me vieron asi x eso asta dijeron te lso iso la chica d la otra vex y yo ps cual asta q me dijeron tu descripción jaja y como se me iso ya costumbre verte q me voy a jugar las maquinas de garra y me gane un pingüino ajajja y de x si ya iba a darte al peluche rosita jajaja fue un 2x1 y a cambio de 2 peluches toco mordida ajja lit y tu obio bobis jaja quien me viera neta ajjaja alch ya se iso me 3ra casa rojo x ti ajjaja volvi a ir me la pasé en la plaza y volví a tu ora de comida</p>
+<h3>Diciembre</h3>
+<p>como siempre presente en mis historias dedicadas jajaj llego mi cumpleaños fuiste la primera en felicitarme xq tu siempre primis obio jajaj y eso lo comprobamos muchas veces ajja x ejemplo apenas q abandone a esos weyes dq estábamos jugando y me fui para verte jaja y cobre venganza x mi vape jaja pero asi al siguiente dia te lo devolví ajja y a cambio recibí tu mordida ajjaaj q asta la fecha sigue el moretón presente ajaj pero alch sigo diciéndo lo mismo me dolerá mas el dia q ya no las sienta y antes de acabar el año te fui a ver pero asta esta parte dejare lo bonito y empezaré con lo malo sin fechas asi como va ajjaja xq la neta no le tome importancia y ya no lo tendra para q no sientas apecho nd solo es decirte lo q no dije nada mas xq ya no.acmabaira nd y aun así no aria q cambie son nuestras decisiones las q nos an echo llegara asta hoy asi q no lo tome a mal nd va</p>
+<h3>Lo malo, sin fechas</h3>
+<p>emepzamos a distanciarnos x malos entendidos de mi parte pero de la tuya siempre fueron confirmaciones y aun asi apezar del dolor q me provocó cada uno de esos distanciamientos quise seguir estando a tu lado y no me arrepiento de esa decisión xq es de las primeras q e tomado x mi cuenta sin ruleta alch ubo un punto donde odie td odie la música odie al sorina a tu vato ajja pero al final me di cuenta q mis acciones fueron las q nos llevaron a esto me apndj x querer aserte algo q valiera la pena vali vrh ajja chance puedo ser desde antes pero como lo dijimos esa vez no me tienes q a clarar nada niña sabes xq xq si amabas tuvimos errores y aora lo entendi y x eso deje de odiar td lo q odie alo pndj la neta estaba odiando dias fechas meses asta el punto q me di cuenta q estaba volviendo a odiar mi vdia alch pensé q nunca iban a volver los pensamientos suicida a mi cabeza pero este año me lo demostró q si jaja no fue tu culpa ni de nadie solo volví acumular sentimientos pndjs xq pndjs xq no sirven para nd solo alimentan mis estupideces si te dijo la vdd es q yo quise llegar a este punto osea no al de los pensamientos pero si antes de eso q es antes de eso ver tds mis sentimientos emociones xq yose q con unas buenas noches de ansiedad de desvelo unas reprimidas cabronas podría volver a controlar mis emociones xq este año te aseguro q llore mas de las veces q me rie de vdd te lo dijo xq nose q vaya pasar estos dias niña o lso de 2027 pero sonra estúpido pero 2026 fue un año de mrd x td mi vida personal vida amorosa jajaj vida escolar td se fue ala mrd amorosa xq neta ingrid te amo y alch esta vez q me dijeistes q si etsa confirmado tu embarazo alch queria llorar nose me abia cansado la vista simplemente me estaban saliendo las lagrimas tenia un puto nudo en la garganta aveces quisiera volver atrás y no apndrme tanto pero como no se puede toca saber llevarlo xq al fianl quiero verte feliz y si chance dirás ve al psicólogo la neta ya no creme q me siento débil a cada momento x lo mismo de q 15 años estando siempre ala defensiva y sin mostrar ninguna emoción sin ningún sentimiento se siente de la vrg no te miento este año no me abia cortado asta apenas y xq x lo mismo dq mi mente empezó a sobreprenssar estupideces actualmente ya puedo controlar mas o menos lo q pueod y puedo sentir x eso mi reacción de ese dia de me vale vrg xq x dentro andaba intentando no llorar no decir una estupidez xq al final del dia niña quiero estar a tu lado aunq sea de lejos queiro q sepas q siemore contarás conmigo eso es una promesa y es q apesar de lo q aya pasado de enero a diciembre no importa si fue bueno o malo te lo agradezco de todos modos eres una chica increíble neta naye asi q es muy afortunado froy de tenerte y te lo dijo de corazón alch te deseo a ti a el y su futuro bb q les vaya muy bien xq al final del dia princesa quiero verte sienpre sonreír pero de vdd q lo sientas no x nada me a estado costando dejarte ir xq se q algún momento lo aras y yo no tengo derecho de pedirte q te qdes y lo dijo xq se q últimamente te estas alejando y no puedes negarlo al igual dq se q estas pasando mas tiempo con froy q es lo normal claro te dijo no tengo derecho de devir nd vdd pero se re notan esos dias tardes y noches ajja no mas para q lo sepas y xq se q va a ver dias q ni me busqs ni yo te busq tu x todo loq. esta pasando y yo x mi vida sabes como es y como sera aun no se si me voy o me qdo xq es arriesgar mucho x poco la neta xq aqui tengo todo lo q me a echo seguir adelante y si me voy me ire en 0 aunq vaya a estar con aquella persona no es lo mismo y no te lo queria decir xq alch nose q va a pasar quiero qdarme pero ay muchas cosas q me asen decir mejor desde 0 a seguir sufriendo prosigamos realistas no pueod uir siempre x eso lo sigo pensando total puedo irme en cualquier momento pero no creo q vaya aser el siguiente año todo dependerá de como se de enero junio e igaul nada es confirmado aun y creme q x el nudo en la garganta y mi cabezita estaba sobrepensado el domingo contestaba alo pndj jaja lo dijo xq alch si jalo ir aun pueblito mágico contigo sin pds bonita pero vemos como se da el siguiente año xq asi como veo la situación la muerte anda cerca y x quien viene no lose y espero estarme confundido pero ps aja eso es td lo q te tendría q decir de lo malo ajaj tedas cuenta me desviaba luejo el tema pero asiq qda td junto jaja esto solo sera x un tiempo determinado jaja pero ps si eso nuestro y mi 2026 resumido te amo ingrid y nunca lo deje de aser solo q me dormí y acepte la realidad al despertar aunq en las noches llore la acepte ajjaja y alch asta un punto quiero cambiarte el nombre de contacto a extssy model ntc jajaja cuídense señorita enserió pero wueno con eso se despide este mapache q te amo los 365 dias de este año :3 y sin falta ehh eso es récord jajaj te quiere mucho este mapache jamas lo olvides</p>
+</div>
+<p style="font-size:13px;color:#888">Solo disponible de 11:00 pm a 12:00 am del 31. Después se vuelve a bloquear.</p>
+<button class="btn" onclick="mostrarPagina('p-fechas')">Volver</button>
+</div></div>
+
+<div id="fecha-1" class="pagina" style="background:#ff6a00">
+  <div class="card" style="max-width:600px;background:#fffdf5;text-align:left">
+    <h1 style="text-align:center">1 DE ENERO</h1>
+    <p style="text-align:center;color:#888;margin:0;font-size:13px">Contrato de Año Nuevo</p>
+    <div class="separador"><span></span><i>-</i><span></span></div>
+    <div style="border:2px dashed #6a4bc2;border-radius:14px;padding:18px;line-height:1.7;font-size:15px;color:#333">
+      <h2 style="text-align:center;color:#6a4bc2;margin:0 0 10px">CONTRATO DE 365 DÍAS</h2>
+      <p style="text-align:center;margin:0">Entre <b>Mapache</b> e <b>Ingrid</b></p>
+      <p style="text-align:center;color:#888;font-size:13px">Se firma el 1 de Enero de 2027</p>
+      <p style="text-align:center;font-size:13px;color:#6a4bc2">Toca cualquier cláusula para editarla</p>
+      <div id="listaClausulas">
+        <p class="clausula" contenteditable="true"><b>1.</b> Yo, Mapache, me comprometo a quererte los 365 días de este año, sin falta, sin excusas, en días buenos y en días grises.</p>
+        <p class="clausula" contenteditable="true"><b>2.</b> Tú, Ingrid, vas a ir primis siempre. Primera en mis felicitaciones, primera en mis pensamientos, primera en mi corazón.</p>
+        <p class="clausula" contenteditable="true"><b>3.</b> Te voy a presumir en mis historias, te voy a cuidar, te voy a hacer reír y te voy a morder poquito, solo poquito jajaj.</p>
+        <p class="clausula" contenteditable="true"><b>4.</b> Aunque haya distancia, aunque haya días malos, contarás conmigo siempre. No te voy a soltar.</p>
+        <p class="clausula" contenteditable="true"><b>5.</b> Este contrato se renueva automáticamente cada 1 de Enero, mientras los dos queramos. Y yo sí quiero.</p>
+      </div>
+      <div style="text-align:center;margin:10px 0">
+        <button class="btn" onclick="agregarClausula()">+ Agregar cláusula</button>
+        <button class="btn" onclick="quitarUltimaClausula()">- Quitar última</button>
+      </div>
+      <div class="separador"><span></span><i>-</i><span></span></div>
+      <p style="text-align:center;font-size:18px;font-weight:bold;color:#ff2a7a;margin:10px 0">¿Lista para renovar el contrato de 365 días<br>donde te voy a querer y vas a ir primis siempre?</p>
+      <div style="background:#fff;border:1px solid #e8dcc3;border-radius:12px;padding:14px;margin-top:12px">
+        <p style="text-align:center;margin:0 0 8px"><b>Tu firma:</b></p>
+        <input id="inputFirma" type="text" placeholder="Escribe tu nombre aquí para firmar" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;font-size:15px;text-align:center" oninput="actualizarFirma()">
+        <p id="firmaVista" style="text-align:center;font-family:'Comic Sans MS',cursive;font-size:28px;margin:12px 0 0;min-height:36px;color:#6a4bc2"></p>
+        <p style="text-align:center;font-size:12px;color:#888;margin:4px 0 0">Así se va a ver tu firma</p>
+        <div style="text-align:center;margin-top:10px">
+          <button class="btn" onclick="borrarFirma()">Borrar firma</button>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:14px">
+        <button class="btn btn-si" onclick="firmarContrato()" id="btnFirmar">SÍ, RENOVAR CONTRATO</button>
+        <p id="firmado" style="display:none;font-weight:bold;color:#1a5c38;margin-top:12px">CONTRATO FIRMADO<br><span id="firmadoNombre"></span><br>365 días más de amarte, sin falta. Eso ya es récord.<br>Te amo Ingrid, jamás lo olvides</p>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:20px;font-family:'Comic Sans MS',cursive">
+        <div style="text-align:center">Firma Mapache<br><span style="font-size:22px">Mapache</span></div>
+        <div style="text-align:center">Firma Ingrid<br><span id="firmaIngridFinal" style="font-size:22px">___________</span></div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:12px">
+      <button class="btn" onclick="mostrarPagina('p-fechas')">Volver</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function probarImagen(base, cb){
+  var exts=[".jpg",".jpeg",".png",".gif",".webp",""];
+  var i=0;
+  function next(){
+    if(i>=exts.length){cb("");return;}
+    var url=base+exts[i];
+    var im=new Image();
+    im.onload=function(){cb(url);};
+    im.onerror=function(){i++;next();};
+    im.src=url;
+  }
+  next();
+}
+probarImagen("fddku", function(u){ if(u) document.getElementById("p-inicio").style.backgroundImage="url('"+u+"')"; });
+probarImagen("obito", function(u){ if(u) document.getElementById("overlay").style.backgroundImage="url('"+u+"')"; });
+probarImagen("ko", function(u){ if(u) document.getElementById("p-obito").style.backgroundImage="url('"+u+"')"; });
+probarImagen("mon", function(u){ if(u) document.getElementById("p-conv").style.backgroundImage="url('"+u+"')"; });
+probarImagen("ata", function(u){ if(u) document.getElementById("p-fechas").style.backgroundImage="url('"+u+"')"; });
+
+var chatIndex=0; var razonIndex=0; var intentosNo=0; var toquesKuromi=0; var paginaActual=0;
+var paginaVisible="p-inicio";
+var frasesKuromi=[];
+frasesKuromi.push({foto:"to", texto:"Tocame"});
+frasesKuromi.push({foto:"co", texto:"Me hiciste cosquillas"});
+frasesKuromi.push({foto:"si", texto:"Ya le vas a decir que si?"});
+frasesKuromi.push({foto:"te", texto:"Te amo mucho"});
+frasesKuromi.push({foto:"ya", texto:"Ya dale SI PORFAVOR"});
+frasesKuromi.push({foto:"ay", texto:"Anda, dale SI"});
+function tocarKuromi(){
+  toquesKuromi++;var f=frasesKuromi[toquesKuromi % frasesKuromi.length];
+  probarImagen(f.foto, function(u){ if(u) document.getElementById("imgKuromi").src=u; });
+  document.getElementById("hablaKuromi").textContent=f.texto;
+}
+var frasesNo=["NO GRACIAS","En serio?","No puedes atraparme","Intentalo otra vez","Ya dale SI","Te amo, dale SI"];
+function escapar(){var b=document.getElementById("btnNo");intentosNo++;b.textContent=frasesNo[intentosNo % frasesNo.length];b.style.position="fixed";b.style.left=Math.random()*70+"vw";b.style.top=Math.random()*80+"vh";b.style.zIndex=999;}
+function lluviaCorazones(){for(var i=0;i<14;i++){var c=document.createElement("div");c.className="corazon";c.textContent=["♥","♡"][i%2];c.style.left=(25+Math.random()*50)+"vw";c.style.animationDuration=(Math.random()*1.5+2.5)+"s";document.body.appendChild(c);setTimeout(function(el){el.remove()},4000,c);}}
+var mensajes=[];
+mensajes.push({lado:"izq", img:"ino", texto:"¡Tanjiro! ¿Sientes ese viento? La próxima montaña nos llama."});
+mensajes.push({lado:"der", img:"ta", texto:"Sí... Si vamos juntos, llegaremos. ¿Listo, jefecito Inosuke?"});
+mensajes.push({lado:"izq", img:"ino", texto:"¡Soy el rey de las montañas! Y escucha, cosa 1: un rey jamás retrocede."});
+mensajes.push({lado:"der", img:"ta", texto:"Lo sé, jefecito Inosuke. Por eso te sigo."});
+mensajes.push({lado:"izq", img:"ino", texto:"Si me caigo, ¿me sostendrás? Porque... cosa 1: eres el más fuerte que conozco."});
+mensajes.push({lado:"der", img:"ta", texto:"Siempre. Nunca te dejaré caer. Vamos, sin dejar a nadie atrás."});
+var meses=[];
+meses.push({mes:"Enero", imagen:"en", video:"", nota:"Feliz año a las 12. Nos deseamos feliz año y te presumí en mis historias. Y haci comnezo nuestro 2026 juntas."});
+meses.push({mes:"Febrero", video:"fe.mp4", nota:"No te vi este mes, pero nunca fue excusa para no subir historias mencionándote. Siempre estuviste presente."});
+meses.push({mes:"Marzo", video:"ma.mp4", nota:"Primera vez que te vi en el año. Te extrañaba como si no te hubiera visto en años. Fui a darte tu regalo y el de Kike, Kike me cayó súper bien y se volteaba para que me dieras un beso. Valió la pena la regañada."});
+meses.push({mes:"Abril", video:"ab.mp4", nota:"Tu cumpleaños, la más guapa de mi vida. No pude estar ese día, pero te pensé todo el día. Primera vez que conociste mi casa y a mi familia, jugamos y terminamos viendo una peli en persona."});
+meses.push({mes:"Mayo", video:"may.mp4", nota:"Videos con dedicatoria y 2da vez que viniste a mi casa. La marucha, la regañada por no calentar el agua abajo y el pánico por tu labial jajaja."});
+meses.push({mes:"Junio", video:"ju.mp4", nota:"Siempre historias para ti. Cumplió un añote Coco contigo. Volvimos a las llamadas hasta ver quién se dormía primero, siempre perdía yo. Escuché tu playlist que me creaste, yo soldando y escuchando tu música."});
+meses.push({mes:"Julio", video:"jul.mp4", nota:"3ra vez que viniste, compramos helados, la niña feliz feliz. Me terminaste mordiendo y no me importó el dolor. Le pusiste nombre a mi proyecto, la biblioteca del mapache intelectual."});
+meses.push({mes:"Agosto", video:"ag.mp4", nota:"Día de la novia, obvio tenía que presumir a la preciosa que ocupa mi galería. Si no pa' qué tantas fotos y videos."});
+meses.push({mes:"Septiembre", video:"se.mp4", nota:"Fui a verte a tu chamba, conociste mi escuela. 4ta vez que viniste a mi casa, te dormiste en el sillón. Me regalaste mis carritos que cuido como si fueran los últimos del planeta."});
+meses.push({mes:"Octubre", video:"oc.mp4", nota:"Nos hicimos los tatuajes, sin ruleta para elegir el tamaño, un milagro. Jeong y los caballitos. Al día siguiente tu Kraken y las buzzballz, locura total. Me tocó ir a tu chamba maquillada de catrina vaquera."});
+meses.push({mes:"Noviembre", video:"no.mp4", nota:"Te entregué cartas y el boleto del Cadáver de la Novia. Me gané un pingüino en las maquinitas y te di el peluche rosita, 2x1 y a cambio tocó mordida. Rojo ya se hizo mi 3ra casa por ti."});
+meses.push({mes:"Diciembre", video:"di.mp4", nota:"Mi cumpleaños, fuiste la primera en felicitarme, tú siempre primera. Cobré venganza por mi vape y a cambio recibí tu mordida que hasta la fecha sigue el moretón. Me dolerá más el día que ya no las sienta."});
+var totalSpreads=meses.length+2;
+function htmlPortadaCentro(){
+return '<div class="libro-spread" style="padding:0"><div class="portada-centro"><div class="lomo"></div><div class="marco"></div><div class="contenido"><p class="titulo-up l1"><span class="c-amarillo">M</span><span class="c-morado">Y</span></p><p class="titulo-up l2"><span class="c-blanco">A</span><span class="c-azul">D</span><span class="c-verde">V</span><span class="c-rosa">E</span><span class="c-naranja">N</span><span class="c-celeste">T</span><span class="c-amarillo">U</span><span class="c-rosa">R</span><span class="c-azul">E</span></p><p class="titulo-up l3"><span class="c-celeste">B</span><span class="c-naranja">O</span><span class="c-amarillo">O</span><span class="c-verde">K</span></p><div class="separador" style="width:100%"><span></span><i>-</i><span></span></div><p style="font-family:\'Comic Sans MS\',cursive;color:#fff;font-size:16px;margin:0">Recuerdos de 2026</p></div></div></div>';
+}
+function htmlMesSpread(d){
+  var izq='<div class="pag-izq"><p class="mes-titulo">'+d.mes+'</p><p class="mano">'+d.nota+'</p></div>';
+  var derContenido = "";
+  if(d.imagen){
+    derContenido = '<img src="'+d.imagen+'.jpg" onerror="this.onerror=null;this.src=\''+d.imagen+'\'" style="width:100%;max-width:360px;border:4px solid #fff;box-shadow:0 5px 15px rgba(0,0,0,.3);display:block;margin:16px auto">';
+  } else {
+    derContenido = '<div class="video-caja"><video controls playsinline preload="metadata" src="'+d.video+'" style="width:100%;min-height:220px;background:#000;display:block"></video></div>';
+  }
+  var der='<div class="pag-der">'+derContenido+'</div>';
+  return '<div class="libro-spread">'+izq+der+'</div>';
+}
+function htmlFinalSpread(){
+return '<div class="libro-spread"><div class="pag-izq"><h2 class="mano" style="font-size:32px">Fin</h2><div class="video-caja"><video controls playsinline preload="metadata" src="fin.mp4" style="width:100%;min-height:220px;background:#000;display:block"></video></div><p class="mano">Y con esto cerramos el 2026.<br>¡Vamos por mas recuerdos!</p></div><div class="pag-der" style="background:#4a2c18;color:#fff;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px"><p style="font-size:60px;margin:0">♥</p><p style="font-family:\'Comic Sans MS\',cursive;font-size:20px;margin:0">Hecho con mucho amor<br>para ti</p></div></div>';
+}
+function actualizarLibro(){
+  var cont=document.getElementById("libroSpread");
+  if(!cont) return;
+  if(paginaActual==0){cont.innerHTML=htmlPortadaCentro();}
+  else if(paginaActual>=1 && paginaActual<=meses.length){cont.innerHTML=htmlMesSpread(meses[paginaActual-1]);}
+  else{cont.innerHTML=htmlFinalSpread();}
+  document.getElementById("numPagina").textContent="Página "+(paginaActual+1)+" / "+totalSpreads;
+  document.getElementById("btnAFechas").style.display = (paginaActual>=totalSpreads-1) ? "inline-block" : "none";
+}
+function paginaSiguiente(){if(paginaActual < totalSpreads-1){paginaActual++; actualizarLibro();}}
+function paginaAnterior(){if(paginaActual > 0){paginaActual--; actualizarLibro();}}
+function resetLibro(){paginaActual=0; actualizarLibro();}
+var misRazones=[];
+misRazones.push("Porque eres la persona que mas quiero en este mundo.");
+misRazones.push("Porque tu sonrisa me cura todo.");
+misRazones.push("Porque cuando estoy contigo, todo se siente en paz.");
+misRazones.push("Porque eres mi lugar seguro.");
+misRazones.push("Porque no imagino mi vida sin ti.");
+misRazones.push("Porque me haces querer ser mejor.");
+misRazones.push("Porque tu risa es mi sonido favorito.");
+misRazones.push("Porque hasta en mis dias malos, pienso en ti y me calmo.");
+misRazones.push("Porque eres mi primer pensamiento al despertar.");
+misRazones.push("Porque eres mi ultimo pensamiento antes de dormir.");
+misRazones.push("Porque por ti, enfrentaria a todo el mundo ninja.");
+misRazones.push("Porque como Obito por Rin, yo por ti lo daria todo.");
+misRazones.push("Porque contigo quiero un futuro, no solo un momento.");
+misRazones.push("Porque me encanta como me miras.");
+misRazones.push("Porque me encanta como me hablas.");
+misRazones.push("Porque eres mi mejor amiga y mi persona favorita.");
+misRazones.push("Porque tu abrazo es mi hogar.");
+misRazones.push("Porque si el mundo se acaba, quiero estar a tu lado.");
+misRazones.push("Porque eres mi guerra y mi paz a la vez.");
+misRazones.push("Porque simplemente, eres TU. Y eso ya es todo.");
+function ocultarTodo(){
+document.getElementById("p-inicio").style.display="none";
+document.getElementById("p-obito").style.display="none";
+document.getElementById("p-conv").style.display="none";
+document.getElementById("p-recuerdos").style.display="none";
+document.getElementById("p-fechas").style.display="none";
+document.getElementById("fecha-31").style.display="none";
+document.getElementById("fecha-carta").style.display="none";
+document.getElementById("fecha-1").style.display="none";
+}
+var musicaActual = "";
+function reproducirParaPagina(id){
+  var src = "trap.mp3";
+  if(id=="p-recuerdos"){ src = "lib.mp3"; }
+  if(id=="fecha-1"){ src = "bal.mp3"; }
+  var audio = document.getElementById("musicaFondo");
+  if(musicaActual !== src){
+    musicaActual = src;
+    audio.src = src;
+    audio.load();
+  }
+  audio.volume = 1;
+  audio.muted = false;
+  var p = audio.play();
+  if(p) p.catch(function(){});
+}
+function empezarMusica(){
+  var p = document.getElementById("pantallaInicio");
+  if(p) p.style.display = "none";
+  reproducirParaPagina(paginaVisible);
+}
+function mostrarPagina(id){
+  var ahora = new Date();
+  if(id=="fecha-31" && ahora < new Date("2026-12-31T00:00:00")){ alert("Todavía no es 31 de Diciembre"); return; }
+  if(id=="fecha-carta" && (ahora < new Date("2026-12-31T23:00:00") || ahora >= new Date("2027-01-01T00:00:00"))){ alert("La Carta de las 11:59 solo se abre el 31 de 11:00 pm a 12:00 am"); return; }
+  if(id=="fecha-1" && ahora < new Date("2027-01-01T00:00:00")){ alert("Todavía no es 1 de Enero"); return; }
+  paginaVisible=id;
+  ocultarTodo();
+  document.getElementById(id).style.display="flex";
+  if(id=="p-obito"){razonIndex=0;document.getElementById("cajaRazones").innerHTML="";document.getElementById("btnPorque").textContent="Porque?";}
+  if(id=="p-conv"){resetChat();}
+  if(id=="p-recuerdos"){resetLibro();}
+  if(id=="p-fechas"){iniciarContador();}
+  reproducirParaPagina(id);
+}
+function darSi(){
+document.getElementById("mensajeSi").style.display="block";
+var b=document.getElementById("btnNo"); if(b){b.style.display="none";}
+lluviaCorazones();
+setTimeout(function(){
+document.getElementById("overlay").style.display="flex";
+setTimeout(function(){document.getElementById("overlay").style.display="none";mostrarPagina("p-obito");},2500);
+},1500);
+}
+function mostrarRazon(){
+if(razonIndex < misRazones.length){
+var div=document.createElement("div");div.className="razon";
+div.textContent=(razonIndex+1)+". "+misRazones[razonIndex];
+document.getElementById("cajaRazones").appendChild(div);razonIndex++;
+if(razonIndex>=misRazones.length){document.getElementById("btnPorque").textContent="Es por todo eso";}
+}
+}
+function resetChat(){chatIndex=0;document.getElementById("chatBody").innerHTML="";document.getElementById("final").style.display="none";document.getElementById("btnChat").textContent="Siguiente";}
+function siguienteMensaje(){
+if(chatIndex>=mensajes.length){document.getElementById("final").style.display="block";document.getElementById("btnChat").textContent="Listo";return;}
+var m=mensajes[chatIndex];
+var fila=document.createElement("div");fila.className="fila "+m.lado;
+var av=document.createElement("img");av.className="avatar";
+probarImagen(m.img, function(u){ if(u) av.src=u; });
+var bur=document.createElement("div");bur.className="burbuja";bur.textContent=m.texto;
+fila.appendChild(av);fila.appendChild(bur);
+document.getElementById("chatBody").appendChild(fila);chatIndex++;
+if(chatIndex>=mensajes.length){document.getElementById("btnChat").textContent="Ver final";}
+}
+var fechas=[];
+fechas.push({id:"fecha-31", t:"31 de Diciembre", f:new Date("2026-12-31T00:00:00"), e:""});
+fechas.push({id:"fecha-carta", t:"Carta de las 11:59", f:new Date("2026-12-31T23:00:00"), hasta:new Date("2027-01-01T00:00:00"), e:""});
+fechas.push({id:"fecha-1", t:"1 de Enero", f:new Date("2027-01-01T00:00:00"), e:""});
+function iniciarContador(){
+function render(){
+var ahora=new Date();var lista=document.getElementById("lista");lista.innerHTML="";var sig=null;
+for(var i=0;i<fechas.length;i++){
+var f=fechas[i];
+var puede=false; var estado="Bloqueado"; var clase="";
+if(f.hasta){
+if(ahora>=f.f && ahora<f.hasta){puede=true; estado="Abrir"; clase="ok";}
+else if(ahora>=f.hasta){estado="Ya se cerró"; clase="cerrada";}
+else {estado="Bloqueado hasta las 11 pm";}
+} else {
+if(ahora>=f.f){puede=true; estado="Abrir"; clase="ok";} else {estado="Bloqueado";}
+}
+if(!puede && sig==null && ahora<f.f){sig=f;}
+var div=document.createElement("div");div.className="f "+clase;
+var btn=document.createElement("button");btn.textContent=estado;
+if(puede){(function(id){btn.onclick=function(){mostrarPagina(id);};})(f.id);}
+var left=document.createElement("div");left.textContent=f.e+" "+f.t;
+div.appendChild(left);div.appendChild(btn);lista.appendChild(div);
+}
+if(sig!=null){
+document.getElementById("texto").textContent="Falta para: "+sig.t;
+var diff=sig.f-ahora;
+document.getElementById("d").textContent=String(Math.floor(diff/1000/60/60/24));
+document.getElementById("h").textContent=String(Math.floor(diff/1000/60/60%24));
+document.getElementById("m").textContent=String(Math.floor(diff/1000/60%60));
+document.getElementById("s").textContent=String(Math.floor(diff/1000%60));
+}else{
+document.getElementById("texto").textContent="Todas desbloqueadas";
+}
+}
+render();setInterval(render,1000);
+}
+function agregarClausula(){
+  var lista = document.getElementById("listaClausulas");
+  var num = lista.querySelectorAll(".clausula").length + 1;
+  var p = document.createElement("p");
+  p.className = "clausula";
+  p.contentEditable = "true";
+  p.innerHTML = "<b>" + num + ".</b> Escribe aquí tu nueva cláusula...";
+  lista.appendChild(p);
+  p.focus();
+}
+function quitarUltimaClausula(){
+  var lista = document.getElementById("listaClausulas");
+  var items = lista.querySelectorAll(".clausula");
+  if(items.length > 1){
+    lista.removeChild(items[items.length - 1]);
+  }
+}
+function actualizarFirma(){
+  var nombre = document.getElementById("inputFirma").value;
+  document.getElementById("firmaVista").textContent = nombre;
+  document.getElementById("firmaIngridFinal").textContent = nombre || "___________";
+}
+function borrarFirma(){
+  document.getElementById("inputFirma").value = "";
+  actualizarFirma();
+}
+function firmarContrato(){
+  var nombre = document.getElementById("inputFirma").value.trim();
+  if(!nombre){
+    alert("Primero escribe tu nombre para firmar");
+    document.getElementById("inputFirma").focus();
+    return;
+  }
+  document.getElementById("firmadoNombre").textContent = "Firmado por: " + nombre;
+  document.getElementById("firmado").style.display = "block";
+  document.getElementById("btnFirmar").textContent = "YA ESTÁ FIRMADO";
+  lluviaCorazones();
+}
+iniciarContador();
+actualizarLibro();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
